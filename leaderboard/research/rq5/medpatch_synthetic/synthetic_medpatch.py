@@ -1,4 +1,8 @@
-"""Exercise BTY-104 with generated files only. Does not accept a clinical data root."""
+"""Exercise the BTY-104 runner with generated files only.
+
+Does not accept a clinical data root. Needs the runner from #1898 and a
+MIMIC4Dataset that accepts a single root. See ../BTY-109.md for the commands.
+"""
 
 import csv
 import gzip
@@ -10,10 +14,10 @@ import numpy as np
 import torch
 from paired import resample
 from PIL import Image
+from pyhealth.reproductions import ModelReproduction, Reproduction, load_experiment
 
 from pyhealth.benchmarks._serialization import _resolve
 from pyhealth.datasets import MIMIC4Dataset, create_sample_dataset, get_dataloader
-from pyhealth.reproductions import ModelReproduction, Reproduction, load_experiment
 
 N = 20
 CONFIG = Path(__file__).with_name("medpatch-mortality.yaml")
@@ -141,7 +145,11 @@ def generate(root):
 
 
 def projected_baseline(train_batch, test_batch, baseline):
-    """Exercise the same logistic class on a proposed finite, numeric representation."""
+    """Exercise the same logistic class on 40 numbers per stay.
+
+    The two word counts exist only in the generated reports, so this stays a
+    fixture and is not a baseline for real reports.
+    """
 
     def features(batch):
         text = torch.tensor(
@@ -357,7 +365,7 @@ def run(folder):
         "validation_calibration_epochs": 1,
         "held_out_forward_rows": totals[2],
         "baseline_probe": direct,
-        "proposed_logistic_input_width": projected,
+        "fixture_logistic_input_width": projected,
         "numeric_logistic_step_and_forward": True,
     }
 
